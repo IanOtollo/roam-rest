@@ -8,6 +8,7 @@ import { SeasonalDecor } from "@/components/ui/SeasonalDecor";
 import { SeasonalEffect } from "@/components/ui/SeasonalEffect";
 import { siteUrl } from "@/lib/site";
 import { brand } from "@/lib/property";
+import { Analytics } from "@vercel/analytics/next";
 
 const serif = Fraunces({
   subsets: ["latin"],
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SeasonalEffect />
           </AccountProvider>
         </ConvexClientProvider>
+        <Analytics />
       </body>
     </html>
   );

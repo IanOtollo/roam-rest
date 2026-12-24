@@ -131,7 +131,7 @@ export function ArchStack({
             height={1280}
             priority
             quality={85}
-            sizes="(min-width: 640px) 640px, 480px"
+            sizes="(min-width: 640px) 200px, 32vw"
             className="h-full w-full object-cover"
           />
         </motion.div>
@@ -151,7 +151,7 @@ export function ArchStack({
                 height={1280}
                 priority
                 quality={85}
-                sizes="(min-width: 640px) 900px, 700px"
+                sizes="(min-width: 640px) 410px, 70vw"
                 className="h-full w-full object-cover"
               />
             </motion.div>
@@ -174,7 +174,7 @@ export function ArchStack({
             height={1280}
             priority
             quality={85}
-            sizes="(min-width: 640px) 560px, 420px"
+            sizes="(min-width: 640px) 200px, 32vw"
             className="h-full w-full object-cover"
           />
         </motion.div>

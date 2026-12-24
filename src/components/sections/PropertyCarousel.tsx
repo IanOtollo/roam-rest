@@ -7,6 +7,7 @@ import { ArrowRight, Bath, BedDouble, ChevronLeft, ChevronRight, MapPin, Users, 
 import { cn, ease, formatKES } from "@/lib/utils";
 import { startingRate, type Property } from "@/lib/property";
 import { ArchStack, heroVariant } from "./ArchStack";
+import { imageSrcSet } from "@/lib/image-loader";
 
 const AUTOPLAY_MS = 6000;
 /** Leaves room under the artwork for the caption and specification chips. */
@@ -106,7 +107,17 @@ export function PropertyCarousel({ properties }: { properties: Property[] }) {
     if (!many || !onScreen) return;
     const id = setTimeout(() => {
       const { back, main, front } = properties[(index + 1) % count].heroImages;
-      for (const { src } of [back, main, front]) new window.Image().src = src;
+      // The same sizes as in ArchStack, so the browser fetches the copy it will actually show.
+      const wide = window.matchMedia("(min-width: 640px)").matches;
+      for (const [{ src }, size] of [
+        [back, wide ? "200px" : "32vw"],
+        [main, wide ? "410px" : "70vw"],
+        [front, wide ? "200px" : "32vw"],
+      ] as const) {
+        const img = new window.Image();
+        img.sizes = size;
+        img.srcset = imageSrcSet(src);
+      }
     }, AUTOPLAY_MS / 2);
     return () => clearTimeout(id);
   }, [many, onScreen, index, count, properties]);

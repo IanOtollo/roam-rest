@@ -13,3 +13,6 @@ next-env.d.ts
 
 # Convex local development state
 .convex
+
+# smaller photo copies, made at build time
+public/images/_w/

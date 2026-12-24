@@ -12,11 +12,12 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   images: {
-    // Vercel's image optimiser has a monthly quota; once it is used up every new photo answers
-    // "402 Payment Required" and shows as a broken image. Photos are already resized on upload
-    // (and the site's own are small), so they are served as they are instead.
-    unoptimized: true,
-    formats: ["image/avif", "image/webp"],
+    // Vercel's image optimiser has a monthly quota (past it, new photos show as broken), so it
+    // isn't used. Smaller copies of the site's photos are made at build time instead.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    deviceSizes: [480, 828, 1280],
+    imageSizes: [256],
     // Photos uploaded through the admin live in Convex storage.
     remotePatterns: [
       { protocol: "https", hostname: "**.convex.cloud" },

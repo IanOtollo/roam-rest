@@ -2,9 +2,9 @@ import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { HomeContent } from "@/components/live/HomeContent";
 import { getProperties } from "@/lib/store";
+import { toCard } from "@/lib/card";
 
 // Pages refresh at least every minute and instantly when the owner saves a change in /admin.
-// On screen, the property data then follows the database live (see HomeContent).
 export const revalidate = 60;
 
 export default async function HomePage() {
@@ -30,7 +30,7 @@ export default async function HomePage() {
     <>
       <Navbar />
       <main>
-        <HomeContent initial={properties} />
+        <HomeContent properties={properties.map(toCard)} />
       </main>
       <Footer />
     </>

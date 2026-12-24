@@ -84,17 +84,38 @@ export function PropertyCarousel({ properties }: { properties: Property[] }) {
     [count],
   );
 
+  // Only play while the carousel is on screen: each slide downloads three photos.
+  const root = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    if (!root.current) return;
+    const seen = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    seen.observe(root.current);
+    return () => seen.disconnect();
+  }, []);
+
   // Autoplay. The timer restarts after every change, so a manual click gets a full interval.
   useEffect(() => {
-    if (!many || paused || reduce) return;
-    const id = setInterval(() => go(1), AUTOPLAY_MS);
+    if (!many || paused || reduce || !onScreen) return;
+    const id = setInterval(() => !document.hidden && go(1), AUTOPLAY_MS);
     return () => clearInterval(id);
-  }, [many, paused, reduce, go, index]);
+  }, [many, paused, reduce, onScreen, go, index]);
+
+  // Fetch the next slide's photos ahead of time, so it doesn't appear half-empty.
+  useEffect(() => {
+    if (!many || !onScreen) return;
+    const id = setTimeout(() => {
+      const { back, main, front } = properties[(index + 1) % count].heroImages;
+      for (const { src } of [back, main, front]) new window.Image().src = src;
+    }, AUTOPLAY_MS / 2);
+    return () => clearTimeout(id);
+  }, [many, onScreen, index, count, properties]);
 
   const current = properties[index];
 
   return (
     <div
+      ref={root}
       role="region"
       aria-roledescription="carousel"
       aria-label="Featured stays"

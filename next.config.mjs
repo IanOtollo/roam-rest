@@ -25,7 +25,14 @@ const nextConfig = {
     ],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Photos and logos are kept by the visitor's browser for 30 days instead of being checked on
+    // every visit. To replace one, give the new file a new name.
+    const keep = [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/images/:path*", headers: keep },
+      { source: "/brand/:path*", headers: keep },
+    ];
   },
 };
 

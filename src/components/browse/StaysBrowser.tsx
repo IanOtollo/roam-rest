@@ -23,6 +23,11 @@ import { FilterModal } from "./FilterModal";
 import { PlacePicker } from "./PlacePicker";
 import { SortMenu } from "./SortMenu";
 
+/** Stays shown at first, and added by each "Show more". */
+const PAGE = 12;
+/** Remembered while the site is open, so coming back from a stay doesn't collapse the list. */
+let remembered = PAGE;
+
 /**
  * Home-page browse experience: search bar, quick filters and a compact grid of
  * listings. Everything is derived from the property data, so adding a property
@@ -32,8 +37,21 @@ export function StaysBrowser({ properties }: { properties: Property[] }) {
   const [filters, setFilters] = useState<Filters>(emptyFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const patch = (p: Partial<Filters>) => setFilters((f) => ({ ...f, ...p }));
-  const clear = () => setFilters(emptyFilters);
+  const [visible, setVisible] = useState(() => remembered);
+
+  const show = (n: number) => {
+    remembered = n;
+    setVisible(n);
+  };
+  // A new search starts from the top of its results.
+  const patch = (p: Partial<Filters>) => {
+    setFilters((f) => ({ ...f, ...p }));
+    show(PAGE);
+  };
+  const clear = () => {
+    setFilters(emptyFilters);
+    show(PAGE);
+  };
 
   const places = useMemo(() => locationGroups(properties), [properties]);
   const amenities = useMemo(() => amenityOptions(properties), [properties]);
@@ -115,7 +133,7 @@ export function StaysBrowser({ properties }: { properties: Property[] }) {
         {matches.length > 0 ? (
           <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3 xl:grid-cols-4">
             <AnimatePresence mode="popLayout">
-              {matches.map((m, i) => (
+              {matches.slice(0, visible).map((m, i) => (
                 <PropertyCard
                   key={m.property.slug}
                   match={m}
@@ -139,6 +157,18 @@ export function StaysBrowser({ properties }: { properties: Property[] }) {
               className="mt-6 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 active:scale-[0.98]"
             >
               Clear all filters
+            </button>
+          </div>
+        )}
+
+        {matches.length > visible && (
+          <div className="mt-12 text-center">
+            <button
+              type="button"
+              onClick={() => show(visible + PAGE)}
+              className="rounded-xl border border-border bg-background px-8 py-4 text-sm font-medium transition-colors hover:bg-muted active:scale-[0.98]"
+            >
+              Show more stays
             </button>
           </div>
         )}

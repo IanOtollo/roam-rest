@@ -1,13 +1,15 @@
 "use client";
 
-import { useQuery } from "convex/react";
-import { api } from "../../../convex/_generated/api";
 import { StaysBrowser } from "@/components/browse/StaysBrowser";
 import { HomeHero } from "@/components/sections/HomeHero";
-import { LIVE_DATA } from "@/components/ConvexClientProvider";
 import type { Property } from "@/lib/property";
 
-function Body({ properties }: { properties: Property[] }) {
+/**
+ * The home page body. It shows what the server rendered, with no live database connection of
+ * its own: every admin change and booking rebuilds the page (`refreshSite`), and stay pages,
+ * where dates are actually chosen, still update live.
+ */
+export function HomeContent({ properties }: { properties: Property[] }) {
   const cities = [...new Set(properties.map((p) => p.city))];
   return (
     <>
@@ -19,14 +21,4 @@ function Body({ properties }: { properties: Property[] }) {
       </section>
     </>
   );
-}
-
-/** Starts from what the server rendered, then follows the database live. */
-function LiveBody({ initial }: { initial: Property[] }) {
-  const live = useQuery(api.properties.list) as unknown as Property[] | undefined;
-  return <Body properties={live && live.length > 0 ? live : initial} />;
-}
-
-export function HomeContent({ initial }: { initial: Property[] }) {
-  return LIVE_DATA ? <LiveBody initial={initial} /> : <Body properties={initial} />;
 }

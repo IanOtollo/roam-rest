@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { SlidersHorizontal } from "lucide-react";
 import { PropertyCard } from "@/components/sections/PropertyCard";
@@ -23,7 +23,7 @@ import { FilterModal } from "./FilterModal";
 import { PlacePicker } from "./PlacePicker";
 import { SortMenu } from "./SortMenu";
 
-/** Stays shown at first, and added by each "Show more". */
+/** Stays shown at first, and added each time the visitor nears the end. */
 const PAGE = 12;
 /** Remembered while the site is open, so coming back from a stay doesn't collapse the list. */
 let remembered = PAGE;
@@ -57,6 +57,24 @@ export function StaysBrowser({ properties }: { properties: Property[] }) {
   const amenities = useMemo(() => amenityOptions(properties), [properties]);
   const bounds = useMemo(() => priceBounds(properties), [properties]);
   const matches = useMemo(() => filterProperties(properties, filters), [properties, filters]);
+  // The next batch is added while the end of the list is still well below the screen, so it is
+  // usually there before the visitor arrives.
+  const end = useRef<HTMLDivElement>(null);
+  const more = matches.length > visible;
+  useEffect(() => {
+    if (!more || !end.current) return;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        show(visible + PAGE);
+      },
+      { rootMargin: "0px 0px 1200px 0px" },
+    );
+    seen.observe(end.current);
+    return () => seen.disconnect();
+  }, [more, visible]);
+
   const activeCount = activeFilterCount(filters);
 
   const toggleAmenity = (key: string) =>
@@ -161,17 +179,7 @@ export function StaysBrowser({ properties }: { properties: Property[] }) {
           </div>
         )}
 
-        {matches.length > visible && (
-          <div className="mt-12 text-center">
-            <button
-              type="button"
-              onClick={() => show(visible + PAGE)}
-              className="rounded-xl border border-border bg-background px-8 py-4 text-sm font-medium transition-colors hover:bg-muted active:scale-[0.98]"
-            >
-              Show more stays
-            </button>
-          </div>
-        )}
+        {more && <div ref={end} aria-hidden="true" className="h-px" />}
       </div>
 
       <FilterModal

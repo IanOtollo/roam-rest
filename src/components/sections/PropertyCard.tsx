@@ -44,7 +44,7 @@ export function PropertyCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
-      transition={{ duration: 0.5, ease, delay: Math.min(index, 4) * 0.06 }}
+      transition={{ duration: 0.35, ease, delay: Math.min(index % 12, 4) * 0.04 }}
     >
       <Link href={`/stays/${property.slug}?${q.toString()}`} className="group block">
         <div className="relative overflow-hidden rounded-2xl bg-muted">
